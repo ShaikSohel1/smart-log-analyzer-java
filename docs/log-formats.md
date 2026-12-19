@@ -1,28 +1,29 @@
 # 📄 Supported Log Formats & Threat Classification Matrix
 
-The Smart Log Analyzer engine processes text-based operational log files line-by-line.
+The Smart Log Analyzer engine streams UTF-8 text logs line-by-line across multiple formats.
 
 ---
 
-## 📑 File Constraints & Validation Rules
+## 📑 File & Input Constraints
 
 - **Allowed Extensions**: `.log`, `.txt`, `.out`
-- **Max File Size**: `10 MB`
-- **Encoding**: UTF-8 text streams
+- **Max Upload Size**: `10 MB` (inline paste limit: `2 MB`)
+- **Content Verification**: Rejects binary payloads containing NUL bytes; sanitizes filenames.
 
 ---
 
-## 🔍 Pattern Matchers & Keyword Rules
+## 🔍 Multi-Format Detection Rules
 
-1. **Total Entries**: Every valid line increments total logs count.
-2. **System Errors**: Lines containing `ERROR` increment error count.
-3. **Authentication Failures**: Lines containing `Failed password` increment failed login count and extract the target IPv4 address using regex.
+1. **Application Severities**: Tracks `INFO`/`DEBUG`, `WARN`, `ERROR`, and `FATAL`/`CRITICAL`.
+2. **Web / HTTP Logs**: Tracks HTTP `401`/`403` auth failures and `5xx` server errors, plus SQL Injection (`UNION SELECT`, `information_schema`), Path Traversal (`../`, `/etc/passwd`), and XSS (`<script`, `onerror=`) probes.
+3. **SSH / PAM Auth Logs**: Tracks `Failed password`, `Invalid user`, `authentication failure`, and `Failed publickey`, extracting IPv4/IPv6 addresses and targeted usernames.
+4. **Timeline Correlation**: Extracts ISO, Syslog, and Common Log Format timestamps into chronological buckets.
 
 ---
 
 ## 🛡️ IP Risk Evaluation Matrix
 
-When an IP address accumulates **more than 5 failed login attempts** (`attemptCount > 5`), it is flagged as a suspicious threat:
+IP addresses exceeding the configurable threshold (default `> 5` failed attempts) are persisted and scored:
 
 | Attempt Count | Risk Level | Mitigation Recommendation |
 | :--- | :--- | :--- |
@@ -35,8 +36,8 @@ When an IP address accumulates **more than 5 failed login attempts** (`attemptCo
 
 ## 🚦 Overall System Risk Status
 
-| Condition | System Status | Dashboard Indicator |
-| :--- | :--- | :--- |
-| `suspiciousIpCount > 3` OR `failedLogins > 20` | **CRITICAL_ALERT** | Crimson Pulse Dot |
-| `suspiciousIpCount > 0` OR `errorCount > 5` OR `failedLogins > 5` | **ELEVATED_RISK** | Amber Pulse Dot |
-| Otherwise | **NORMAL** | Emerald Pulse Dot |
+| Condition | System Status |
+| :--- | :--- |
+| `suspiciousIpCount > 3` OR `failedLogins > 20` | **CRITICAL_ALERT** |
+| `suspiciousIpCount > 0` OR `errorCount > 5` OR `failedLogins > 5` | **ELEVATED_RISK** |
+| Otherwise | **NORMAL** |

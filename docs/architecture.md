@@ -1,79 +1,60 @@
 # 🏗️ System Architecture & Component Design
 
-The **Smart Log Analyzer** enterprise platform follows a modern decoupled architecture designed for high availability, security monitoring, and seamless cloud deployment.
+The **Smart Log Analyzer** platform uses a decoupled cloud-native architecture:
 
----
-
-## 📐 Deployment & System Architecture
-
-```
+```text
                     USER BROWSER
                          │
                          ▼
              ┌──────────────────────┐
-             │    Vercel Hosting    │
-             │ Single-Page Frontend │
+             │  Vercel / Nginx SPA  │
+             │   React 19 + Vite    │
              └───────────┬──────────┘
                          │
-                     HTTPS REST
+                   HTTPS / REST
                          │
                          ▼
              ┌──────────────────────┐
-             │    Render Hosting    │
-             │  Spring Boot Engine  │
+             │   Render Container   │
+             │ Spring Boot 3.4.3 /  │
+             │       Java 21        │
              └───────────┬──────────┘
                          │
-                   JDBC Protocol
+                   JDBC / HikariCP
                          │
                          ▼
              ┌──────────────────────┐
              │  Supabase PostgreSQL │
-             │ Analytics Data Store │
+             │  log_reports &       │
+             │  log_report_ip_      │
+             │      findings        │
              └──────────────────────┘
 ```
 
 ---
 
-## 🧩 Backend Component Layering
+## 🧩 Backend Package Structure
 
-```
+```text
 com.sohel.loganalyzer
-├── LoganalyzerApplication.java  # Application Entry Point
-├── config/                      # OpenAPI Swagger Documentation Specs
-├── controller/                  # REST Controllers & Swagger Annotations
-├── dto/                         # ApiResponse<T> Envelopes & Data Models
+├── LoganalyzerApplication.java  # Entry point (@ConfigurationPropertiesScan)
+├── config/                      # AnalyzerProperties & OpenApiConfig
+├── controller/                  # LogAnalyzerController & RootController
+├── dto/                         # ApiResponse, LogAnalysisResponseDto, ThreatFindingDto, TimelineBucketDto, etc.
 ├── exception/                   # GlobalExceptionHandler (@RestControllerAdvice)
-├── model/                       # LogReport Entity & Domain Result Objects
-├── repository/                  # LogReportRepository (Spring Data JPA)
-├── security/                    # SecurityConfig (CORS, CSRF, permitAll rules)
-├── service/                     # Business Logic Interfaces & Implementations
-│   └── impl/                    # StandardLogParserServiceImpl, IpRiskEvaluatorServiceImpl
-├── util/                        # IpUtils IPv4 Regex Parser & ByteArrayMultipartFile
-└── validation/                  # LogFileValidator Rules Engine
+├── model/                       # LogReport, LogReportIpFinding, LogAnalysisResult
+├── repository/                  # LogReportRepository (EntityGraph, paginated search, aggregate stats)
+├── security/                    # SecurityConfig (CORS, stateless headers) & RateLimitingFilter (429)
+├── service/impl/                # StandardLogParserServiceImpl, IpRiskEvaluatorServiceImpl
+├── util/                        # IpUtils (IPv4/IPv6, usernames, time buckets) & ByteArrayMultipartFile
+└── validation/                  # LogFileValidator (size, extension, binary sniff, filename sanitization)
 ```
 
 ---
 
-## 🔄 End-to-End Log Analysis Pipeline
+## 🛡️ Security & Reliability Controls
 
-```mermaid
-graph TD
-    Client[Vercel Frontend / REST Client] -->|Multipart POST /api/logs/analyze| Controller[LogAnalyzerController]
-    Controller -->|File Size & Extension Check| Validator[LogFileValidator]
-    Controller -->|Process Stream| Service[LogAnalyzerService]
-    Service -->|Parse Line-by-Line| Parser[StandardLogParserServiceImpl]
-    Parser -->|Regex Pattern Match| IpUtil[IpUtils]
-    Service -->|Risk Matrix Scoring| Evaluator[IpRiskEvaluatorServiceImpl]
-    Service -->|Persist Audit Record| Repo[LogReportRepository]
-    Repo -->|PostgreSQL Protocol| DB[(Supabase Database)]
-    Service -->|Return ApiResponse Envelope| Controller
-    Controller -->|200 OK JSON Payload| Client
-```
-
----
-
-## 🛡️ Security & Storage Strategy
-
-- **In-Memory Stream Processing**: Uploaded log files are streamed directly into `InputStream` memory buffers, eliminating temporary local disk writes.
-- **Database Persistence**: Parsed metric summaries and flagged IP addresses are stored permanently in the Supabase PostgreSQL `log_reports` database table.
-- **Spring Security & CORS**: Configured with allowed origin patterns mapped to the `FRONTEND_URL` environment variable.
+- **In-Memory Stream Processing**: Logs are read via `BufferedReader` without writing uploaded payloads to disk.
+- **Upload Hardening**: Rejects NUL-byte binary payloads disguised as `.log` files and sanitizes filenames against traversal sequences.
+- **Per-IP Rate Limiting**: Sliding-window filter protects `/api/**` endpoints with `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `429 Too Many Requests`.
+- **Stateless Security Headers**: Enforces `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `X-Frame-Options: SAMEORIGIN`.

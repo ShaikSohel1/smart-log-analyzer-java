@@ -1,5 +1,6 @@
 package com.sohel.loganalyzer.dto;
 
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,4 +15,5 @@ public class IpActivityDto {
     private int attemptCount;
     private String riskLevel;
     private String recommendation;
+    private List<String> targetedUsers;
 }

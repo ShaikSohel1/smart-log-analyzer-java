@@ -16,7 +16,7 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("Smart Log Analyzer Enterprise API")
                         .description("Production-Ready Security & Operational Log Monitoring RESTful API")
-                        .version("v1.0.0")
+                        .version("v2.0.0")
                         .contact(new Contact()
                                 .name("Sohel Shaik")
                                 .email("sohel@example.com")

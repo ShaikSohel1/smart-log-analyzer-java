@@ -1,19 +1,56 @@
-version: '3.8'
-
 services:
-  loganalyzer:
+  postgres:
+    image: postgres:16-alpine
+    container_name: smart-log-analyzer-db
+    environment:
+      POSTGRES_DB: loganalyzer
+      POSTGRES_USER: ${SUPABASE_DB_USER:-loganalyzer}
+      POSTGRES_PASSWORD: ${SUPABASE_DB_PASSWORD:-loganalyzer_dev_pass}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SUPABASE_DB_USER:-loganalyzer} -d loganalyzer"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
     build:
-      context: .
+      context: ./backend
       dockerfile: Dockerfile
-    container_name: smart-log-analyzer
+    container_name: smart-log-analyzer-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "8080:8080"
     environment:
-      - SPRING_PROFILES_ACTIVE=prod
-      - JAVA_OPTS=-Xmx512m -Xms256m
-    restart: unless-stopped
+      PORT: 8080
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      SUPABASE_DB_URL: ${SUPABASE_DB_URL:-jdbc:postgresql://postgres:5432/loganalyzer}
+      SUPABASE_DB_USER: ${SUPABASE_DB_USER:-loganalyzer}
+      SUPABASE_DB_PASSWORD: ${SUPABASE_DB_PASSWORD:-loganalyzer_dev_pass}
     healthcheck:
-      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:8080/v3/api-docs || exit 1"]
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:8080/actuator/health || exit 1"]
       interval: 15s
       timeout: 5s
-      retries: 3
+      retries: 5
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: smart-log-analyzer-frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

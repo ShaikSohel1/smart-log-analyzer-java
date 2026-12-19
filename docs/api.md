@@ -1,14 +1,14 @@
 # 📡 REST API Specification
 
-The Smart Log Analyzer backend provides RESTful JSON endpoints wrapped in a standardized `ApiResponse<T>` envelope schema:
+All `/api/logs/*` endpoints return a standardized `ApiResponse<T>` JSON envelope:
 
 ```json
 {
   "success": true,
   "message": "Operation response description",
   "status": 200,
-  "timestamp": "2026-10-04T18:03:46.153",
-  "data": { ... }
+  "timestamp": "2026-12-18T12:30:00.000",
+  "data": {}
 }
 ```
 
@@ -19,81 +19,45 @@ The Smart Log Analyzer backend provides RESTful JSON endpoints wrapped in a stan
 ### 1. Upload & Analyze Log File
 - **Endpoint**: `POST /api/logs/analyze`
 - **Consumes**: `multipart/form-data`
-- **Produces**: `application/json`
-- **Parameters**: `file` (Multipart file, required, max 10MB, allowed extensions: `.log`, `.txt`, `.out`)
+- **Parameters**: `file` (required, max 10 MB, `.log` / `.txt` / `.out`, plain-text verified)
 
-#### Successful Response (200 OK):
-```json
-{
-  "success": true,
-  "message": "Log file analyzed successfully.",
-  "status": 200,
-  "timestamp": "2026-10-04T18:03:46.153",
-  "data": {
-    "id": 1,
-    "fileName": "sample.log",
-    "fileSize": 5469,
-    "totalLogs": 57,
-    "errors": 6,
-    "errorCount": 6,
-    "failedLogins": 43,
-    "suspiciousIpCount": 4,
-    "suspiciousIPs": {
-      "198.51.100.45": 18,
-      "203.0.113.195": 12,
-      "45.33.32.156": 7,
-      "192.168.1.100": 6
-    },
-    "ipActivities": [
-      {
-        "ipAddress": "198.51.100.45",
-        "attemptCount": 18,
-        "riskLevel": "CRITICAL",
-        "recommendation": "Immediately block IP at firewall level and trigger incident response workflow."
-      }
-    ],
-    "overallStatus": "CRITICAL_ALERT",
-    "processedAt": "2026-10-04T18:03:44.138"
+### 2. Analyze Inline Log Text
+- **Endpoint**: `POST /api/logs/analyze-text`
+- **Consumes**: `application/json`
+- **Body**:
+  ```json
+  {
+    "fileName": "incident-snippet.log",
+    "content": "2026-08-02 09:15:10 ERROR Database deadlock\n..."
   }
-}
-```
+  ```
 
-#### Error Response (400 Bad Request):
-```json
-{
-  "success": false,
-  "message": "Invalid file extension. Allowed extensions are .log, .txt, .out",
-  "status": 400,
-  "timestamp": "2026-10-04T18:03:46.153",
-  "data": null
-}
-```
-
----
-
-### 2. Analyze Built-in Sample Log
+### 3. Analyze Built-In Sample Log
 - **Endpoint**: `GET /api/logs/sample`
-- **Produces**: `application/json`
-- **Description**: Analyzes built-in demonstration `sample.log` file.
+- **Description**: Parses the embedded `sample.log`, persists the report and IP findings, and returns the full `LogAnalysisResponseDto`.
 
----
-
-### 3. Fetch Recent Analysis History
+### 4. Fetch Recent Analysis History
 - **Endpoint**: `GET /api/logs/history`
-- **Produces**: `application/json`
-- **Description**: Returns top 10 most recent log reports stored in Supabase PostgreSQL ordered by creation date descending.
+- **Query Params**: `status` (optional), `search` (optional), `limit` (default `10`, max `50`)
 
----
+### 5. Fetch Paginated Analysis History
+- **Endpoint**: `GET /api/logs/history/paged`
+- **Query Params**: `page` (default `0`), `size` (default `10`, max `50`), `status`, `search`
 
-### 4. Fetch Report Details By ID
+### 6. Fetch Full Report Details By ID
 - **Endpoint**: `GET /api/logs/history/{id}`
-- **Produces**: `application/json`
-- **Path Parameter**: `id` (Long, required)
+- **Description**: Returns full `LogAnalysisResponseDto` including `ipActivities`, `threatFindings`, `timelineBuckets`, and `topTargetedUsers`.
+
+### 7. Delete Report By ID
+- **Endpoint**: `DELETE /api/logs/history/{id}`
+
+### 8. Aggregate Workspace Telemetry
+- **Endpoint**: `GET /api/logs/stats`
 
 ---
 
-## 📖 Swagger / OpenAPI 3
+## 📖 Health & OpenAPI Docs
 
-Interactive Swagger UI documentation is accessible at:
+- **Actuator Health**: `/actuator/health`
 - **Swagger UI**: `/swagger-ui.html`
-- **OpenAPI JSON Spec**: `/v3/api-docs`
+- **OpenAPI JSON**: `/v3/api-docs`
