@@ -1,79 +1,78 @@
-# 🏗️ System Architecture & Component Design
+# System Architecture — Logpulse
 
-The **Smart Log Analyzer** enterprise platform follows a modern decoupled architecture designed for high availability, security monitoring, and seamless cloud deployment.
+**Logpulse** (`Logpulse — Smart Log Analyzer`) uses a decoupled architecture pairing a **Java 17 + Spring Boot 3.4** backend with a multi-page **React (Vite + Tailwind CSS v4)** frontend.
 
 ---
 
-## 📐 Deployment & System Architecture
+## Deployment Architecture
 
-```
+```text
                     USER BROWSER
                          │
                          ▼
-             ┌──────────────────────┐
-             │    Vercel Hosting    │
-             │ Single-Page Frontend │
-             └───────────┬──────────┘
+             ┌───────────────────────┐
+             │     Vercel Hosting    │
+             │ React + Vite + TW v4  │
+             └───────────┬───────────┘
                          │
                      HTTPS REST
+                 (VITE_API_BASE_URL)
                          │
                          ▼
-             ┌──────────────────────┐
-             │    Render Hosting    │
-             │  Spring Boot Engine  │
-             └───────────┬──────────┘
+             ┌───────────────────────┐
+             │ Render / Docker Host  │
+             │  Spring Boot 3.4 API  │
+             └───────────┬───────────┘
                          │
                    JDBC Protocol
                          │
                          ▼
-             ┌──────────────────────┐
-             │  Supabase PostgreSQL │
-             │ Analytics Data Store │
-             └──────────────────────┘
+             ┌───────────────────────┐
+             │  PostgreSQL Database  │
+             │   (Supabase / Neon)   │
+             └───────────────────────┘
 ```
 
 ---
 
-## 🧩 Backend Component Layering
+## Backend Component Layering
 
-```
+```text
 com.sohel.loganalyzer
-├── LoganalyzerApplication.java  # Application Entry Point
-├── config/                      # OpenAPI Swagger Documentation Specs
-├── controller/                  # REST Controllers & Swagger Annotations
-├── dto/                         # ApiResponse<T> Envelopes & Data Models
-├── exception/                   # GlobalExceptionHandler (@RestControllerAdvice)
-├── model/                       # LogReport Entity & Domain Result Objects
+├── LoganalyzerApplication.java  # Entry point
+├── config/                      # OpenAPI / Swagger configuration
+├── controller/                  # LogAnalyzerController (/api/logs/*)
+├── dto/                         # ApiResponse<T> envelope & DTOs
+├── exception/                   # GlobalExceptionHandler & custom exceptions
+├── model/                       # LogReport entity & LogAnalysisResult
 ├── repository/                  # LogReportRepository (Spring Data JPA)
-├── security/                    # SecurityConfig (CORS, CSRF, permitAll rules)
-├── service/                     # Business Logic Interfaces & Implementations
-│   └── impl/                    # StandardLogParserServiceImpl, IpRiskEvaluatorServiceImpl
-├── util/                        # IpUtils IPv4 Regex Parser & ByteArrayMultipartFile
-└── validation/                  # LogFileValidator Rules Engine
+├── security/                    # SecurityConfig (CORS, CSRF disabled, permitAll)
+├── service/impl/                # StandardLogParserServiceImpl, IpRiskEvaluatorServiceImpl
+├── util/                        # IpUtils IPv4 extractor & ByteArrayMultipartFile
+└── validation/                  # LogFileValidator (extension & 10 MB limits)
 ```
 
 ---
 
-## 🔄 End-to-End Log Analysis Pipeline
+## Frontend Structure & Routes
 
-```mermaid
-graph TD
-    Client[Vercel Frontend / REST Client] -->|Multipart POST /api/logs/analyze| Controller[LogAnalyzerController]
-    Controller -->|File Size & Extension Check| Validator[LogFileValidator]
-    Controller -->|Process Stream| Service[LogAnalyzerService]
-    Service -->|Parse Line-by-Line| Parser[StandardLogParserServiceImpl]
-    Parser -->|Regex Pattern Match| IpUtil[IpUtils]
-    Service -->|Risk Matrix Scoring| Evaluator[IpRiskEvaluatorServiceImpl]
-    Service -->|Persist Audit Record| Repo[LogReportRepository]
-    Repo -->|PostgreSQL Protocol| DB[(Supabase Database)]
-    Service -->|Return ApiResponse Envelope| Controller
-    Controller -->|200 OK JSON Payload| Client
-```
+- **Stack**: Plain React 18 (`.jsx` / `.js`, no TypeScript), Vite 6, `react-router-dom`, `lucide-react`, Tailwind CSS v4 (zero custom CSS files).
+- **Shared State**: `src/context/AnalyzerContext.jsx` persists theme, active sample ID, parsed reports, and raw log text across route transitions.
+- **Theme System**: `src/hooks/useTheme.js` supports `light`, `dark`, and `system` modes persisted in `localStorage` (`sla-theme`), paired with a no-flash script in `index.html`.
+- **Transitions**: `Layout.jsx` keeps `Navbar` and `Footer` static while `ReverseWaterfallTransition.jsx` (6-column downward left-to-right waterfall curtain, `pointer-events-none`, respects `prefers-reduced-motion`) and `PageTransition.jsx` animate `<main>` content. Scroll sections use `Reveal.jsx` (`IntersectionObserver`).
+- **Routes**:
+  - `/` (`HomePage`), `/docs` (`DocsPage`), `/architecture` (`ArchitecturePage`)
+  - `/features/security-overview`, `/features/pipeline`, `/features/live-demo`
+  - `/rules/threat-alerts`, `/rules/ip-risk-matrix`, `/rules/api-docs`
+  - `/upload` (`UploadPage`), `/dashboard` (`DashboardPage`), `*` (`NotFoundPage`)
 
 ---
 
-## 🛡️ Security & Storage Strategy
+## End-to-End Log Analysis Pipeline
 
-- **In-Memory Stream Processing**: Uploaded log files are streamed directly into `InputStream` memory buffers, eliminating temporary local disk writes.
-- **Database Persistence**: Parsed metric summaries and flagged IP addresses are stored permanently in the Supabase PostgreSQL `log_reports` database table.
-- **Spring Security & CORS**: Configured with allowed origin patterns mapped to the `FRONTEND_URL` environment variable.
+1. **Upload / Select**: Client uploads a `.log`/`.txt`/`.out` file to `POST /api/logs/analyze` or picks a sample from `frontend/public/samples/`.
+2. **Validate**: `LogFileValidator` enforces allowed extensions and a 10 MB limit.
+3. **Stream Parse**: `StandardLogParserServiceImpl` streams UTF-8 lines via `BufferedReader` directly from the `InputStream` (no temp disk writes).
+4. **Score**: `IpRiskEvaluatorServiceImpl` assigns `LOW` / `MEDIUM` / `HIGH` / `CRITICAL` risk tiers and computes `NORMAL` / `ELEVATED_RISK` / `CRITICAL_ALERT`.
+5. **Persist**: `LogReportRepository` saves summaries to PostgreSQL (`log_reports` table); tests run on H2 in-memory DB.
+6. **Client Fallback**: When `VITE_API_BASE_URL` is unset or offline, `frontend/src/utils/logParserClient.js` parses Spring Boot, Nginx combined, and mixed Java stack traces locally for a seamless no-login-wall demo.

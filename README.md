@@ -1,97 +1,152 @@
-# 🛡️ Smart Log Analyzer (Enterprise Edition)
+# Logpulse — Smart Log Analyzer
 
 [![Java 17](https://img.shields.io/badge/Java-17-orange.svg)](https://www.oracle.com/java/)
 [![Spring Boot 3.4](https://img.shields.io/badge/Spring%20Boot-3.4.2-brightgreen.svg)](https://spring.io/projects/spring-boot)
-[![PostgreSQL](https://img.shields.io/badge/Database-Supabase%20PostgreSQL-blue.svg)](https://supabase.com/)
-[![Render](https://img.shields.io/badge/Backend-Render-black.svg)](https://render.com/)
-[![Vercel](https://img.shields.io/badge/Frontend-Vercel-black.svg)](https://vercel.com/)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![React 18](https://img.shields.io/badge/React-18-61dafb.svg)](https://react.dev/)
+[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8.svg)](https://tailwindcss.com/)
+[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL%20%2F%20Supabase-blue.svg)](https://supabase.com/)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/ShaikSohel1/smart-log-analyzer-java)
 
-A production-ready enterprise security log parsing and threat analysis application built with **Java 17**, **Spring Boot 3.4**, **Spring Security**, **Spring Data JPA**, **Supabase PostgreSQL**, **Swagger/OpenAPI 3**, **Docker**, and a modern **Glassmorphic Single-Page Dashboard UI**.
+**Smart log analyzer for catching errors and threats fast.**
+
+Logpulse pairs a layered **Java 17 + Spring Boot 3.4** REST backend with a multi-page **React (Vite + Tailwind CSS v4)** editorial frontend. Upload raw server logs (`.log`, `.txt`, `.out`) or explore immediately with **no login wall** using three realistic, RFC 5737 documentation-safe sample datasets.
 
 ---
 
-## 🏗️ Reorganized Deployment Structure
+## Key Features
 
-The repository is organized into a clean, decoupled structure optimized for separate cloud deployment:
+- **No-Login-Wall Demo Flow** — Explore live KPIs, severity breakdowns, anomaly trends, raw-vs-JSON previews, and suspicious IP tables immediately on first visit. When the backend is unreachable, the frontend parses logs cleanly client-side with zero external API dependencies.
+- **Line-by-Line Streaming Parser** — Spring Boot reads uploaded UTF-8 streams through `BufferedReader` with zero temporary disk writes (`StandardLogParserServiceImpl`).
+- **Deterministic Threat Scoring** — Flags suspicious IPv4 addresses exceeding threshold rules (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`) and computes overall system health (`NORMAL`, `ELEVATED_RISK`, `CRITICAL_ALERT`).
+- **Multi-Format Sample Datasets** — Three built-in datasets served from `frontend/public/samples/` covering Spring Boot auth attacks, Nginx 5xx spikes, and mixed Java microservice exceptions.
+- **Multi-Page Editorial UI** — Plain React (`.jsx`/`.js`) + `react-router-dom` + Tailwind CSS utility classes with a **Light / Dark / System** segmented theme toggle persisted in `localStorage` (`sla-theme`), waterfall route transitions, and scroll-reveal fade animations respecting `prefers-reduced-motion`.
+- **PostgreSQL Persistence & OpenAPI 3** — Stores report history via Spring Data JPA (Supabase / Neon / PostgreSQL in production, H2 in tests) with interactive Swagger UI at `/swagger-ui.html`.
 
-- **Frontend (`frontend/`)**: Deployed on **Vercel** (Vanilla HTML5 / CSS3 / ES6+ JS single-page web dashboard).
-- **Backend (`backend/`)**: Deployed on **Render** (Java 17 Spring Boot REST application inside Docker).
-- **Database**: **Supabase PostgreSQL** persistent database.
+---
 
-```
+## Repository Structure
+
+```text
 smart-log-analyzer-java/
-├── frontend/                 # Vercel Frontend
-│   ├── index.html
-│   ├── script.js             # Dynamic VITE_API_BASE_URL integration
-│   ├── style.css             # Minimalist glassmorphic styling
-│   ├── vercel.json           # Vercel routing configuration
-│   └── .env.example
-├── backend/                  # Render Backend (Spring Boot)
+├── frontend/                         # React + Vite + Tailwind CSS v4 (Vercel)
+│   ├── public/
+│   │   ├── favicon.svg / .ico / .png # Logpulse brand favicons
+│   │   └── samples/                  # Downloadable sample .log datasets
+│   │       ├── spring-boot-auth-attack.log   (120 lines)
+│   │       ├── nginx-traffic-spike.log       (120 lines)
+│   │       └── app-errors-mixed.log          (101 lines)
 │   ├── src/
-│   │   ├── main/java/com/sohel/loganalyzer/
-│   │   └── resources/
+│   │   ├── components/
+│   │   │   ├── common/               # Logo, PageHeader, Reveal
+│   │   │   ├── landing/              # Navbar, Hero, DashboardMockup, ThemeToggle, etc.
+│   │   │   └── layout/               # Layout, PageTransition, ReverseWaterfallTransition
+│   │   ├── context/AnalyzerContext.jsx
+│   │   ├── data/                     # landingData.js, sampleLogs.js
+│   │   ├── hooks/useTheme.js
+│   │   ├── pages/                    # 12 dedicated route pages
+│   │   ├── utils/logParserClient.js  # Multi-format client parser & API bridge
+│   │   ├── App.jsx
+│   │   ├── index.css                 # Tailwind v4 directives only
+│   │   └── main.jsx
+│   ├── .env.example
+│   ├── index.html
+│   ├── package.json
+│   ├── vercel.json                   # SPA rewrite rules
+│   └── vite.config.js                # Proxies /api, /swagger-ui.html, /v3/api-docs
+├── backend/                          # Java 17 + Spring Boot 3.4 (Render Docker)
+│   ├── src/main/java/com/sohel/loganalyzer/
+│   │   ├── config/                   # OpenAPI configuration
+│   │   ├── controller/               # LogAnalyzerController
+│   │   ├── dto/                      # ApiResponse<T>, DTOs
+│   │   ├── exception/                # GlobalExceptionHandler & custom exceptions
+│   │   ├── model/                    # LogReport entity & LogAnalysisResult
+│   │   ├── repository/               # LogReportRepository (JPA)
+│   │   ├── security/                 # SecurityConfig (CORS, permitAll rules)
+│   │   ├── service/impl/             # StandardLogParserServiceImpl, IpRiskEvaluatorServiceImpl
+│   │   ├── util/                     # IpUtils, ByteArrayMultipartFile
+│   │   └── validation/               # LogFileValidator
+│   ├── src/main/resources/application.properties
+│   ├── Dockerfile
 │   ├── pom.xml
-│   ├── Dockerfile            # Multi-stage Java 17 Docker build
 │   ├── mvnw
 │   └── .env.example
-├── docs/                     # Architectural & Deployment Specs
-│   ├── architecture.md
+├── docs/
 │   ├── api.md
-│   ├── log-formats.md
-│   └── deployment.md
-├── render.yaml               # Render Blueprint configuration
+│   ├── architecture.md
+│   ├── deployment.md
+│   └── log-formats.md
+├── legacy/                           # Original standalone console prototype (kept for reference)
 ├── docker-compose.yml
-├── .gitignore
-└── README.md
+├── render.yaml
+└── sample.log                        # Built-in backend sample for GET /api/logs/sample
 ```
 
 ---
 
-## 🌟 Executive Summary & Features
+## Frontend Route Map
 
-**Smart Log Analyzer** parses system log files (`.log`, `.txt`, `.out`), detects operational errors and security authentication failures (e.g. brute-force SSH attacks), calculates threat risk levels for suspicious IP addresses, and persists analysis reports into **Supabase PostgreSQL**.
-
-### Key Capabilities
-- **Multi-Format Log Parser**: Parses log files line-by-line, tracking total log lines, severity errors, and failed password entries.
-- **Dynamic Threat Risk Engine**: Categorizes suspicious IPs (exceeding 5 failed attempts) into **CRITICAL**, **HIGH**, **MEDIUM**, and **LOW** risk levels with mitigation recommendations.
-- **Overall System Status**: Computes system health (**CRITICAL_ALERT**, **ELEVATED_RISK**, **NORMAL**).
-- **Dual Database Architecture**: **Supabase PostgreSQL** persistent storage for production and isolated **H2 In-Memory DB** for test execution.
-- **Modern Glassmorphic UI**: Single-page dashboard with drag-and-drop file upload, real-time KPI metrics, Chart.js visualizations, searchable threat table, sample log launcher, and JSON report export.
-- **Swagger / OpenAPI 3**: Embedded interactive API docs at `/swagger-ui.html`.
-
----
-
-## 📡 REST API Reference Overview
-
-All API responses follow the standard `ApiResponse<T>` envelope:
-
-| Method | Endpoint | Description | Consumes / Produces |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/logs/analyze` | Upload log file (`.log`, `.txt`, `.out`) for threat analysis | `multipart/form-data` → `application/json` |
-| `GET` | `/api/logs/sample` | Analyze built-in sample log file instantly | `application/json` |
-| `GET` | `/api/logs/history` | Retrieve 10 most recent analysis reports summary | `application/json` |
-| `GET` | `/api/logs/history/{id}`| Fetch full detailed report by ID | `application/json` |
+| Route | Page | Description |
+| :--- | :--- | :--- |
+| `/` | `HomePage.jsx` | Editorial landing page, interactive hero, dashboard preview, pipeline, demo, CTA |
+| `/docs` | `DocsPage.jsx` | Sticky-sidebar docs: Quick Start, log formats, REST API summary, sample downloads |
+| `/features/security-overview` | `SecurityOverviewPage.jsx` | Live KPIs, severity bar, anomaly area charts, and suspicious IP list |
+| `/features/pipeline` | `PipelinePage.jsx` | 4-stage pipeline explorer (`Ingest`, `Detect`, `Visualize`, `Secure`) with real excerpts |
+| `/features/live-demo` | `LiveDemoPage.jsx` | Switch between all 3 `.log` datasets (`Raw .log` / `Parsed JSON`) |
+| `/rules/threat-alerts` | `ThreatAlertsPage.jsx` | Brute-force & probe rules with interactive `Dismiss` / `Flag IP` triage |
+| `/rules/ip-risk-matrix` | `IpRiskMatrixPage.jsx` | `LOW`, `MEDIUM`, `HIGH`, and `CRITICAL` scoring tiers & sample records |
+| `/rules/api-docs` | `ApiReferencePage.jsx` | OpenAPI-style endpoint reference with copyable `curl` requests & responses |
+| `/architecture` | `ArchitecturePage.jsx` | Layered Spring Boot backend flow & decoupled frontend overview |
+| `/upload` | `UploadPage.jsx` | Drag-and-drop `.log`/`.txt`/`.out` upload page + 1-click sample loaders |
+| `/dashboard` | `DashboardPage.jsx` | Full interactive dashboard workspace with dark icon rail & searchable IP table |
+| `*` | `NotFoundPage.jsx` | Minimal 404 page |
 
 ---
 
-## 🚀 Local Quick Start
+## REST API Overview
 
-### 1. Run Backend (Spring Boot)
+All responses use the `ApiResponse<T>` envelope:
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/logs/analyze` | Upload `.log`, `.txt`, or `.out` (max 10 MB) as `multipart/form-data` (`file`) |
+| `GET` | `/api/logs/sample` | Analyze the built-in `sample.log` |
+| `GET` | `/api/logs/history` | Retrieve the 10 most recent persisted report summaries |
+| `GET` | `/api/logs/history/{id}` | Fetch detailed report by database ID |
+
+---
+
+## Local Setup
+
+### 1. Frontend (`frontend/`)
+```bash
+cd frontend
+cp .env.example .env       # Optional: leave VITE_API_BASE_URL empty to use Vite dev proxy
+npm install
+npm run dev                # http://localhost:5173
+npm run build              # Production bundle -> frontend/dist/
+```
+
+### 2. Backend (`backend/`)
+Requires **Java 17+** and a PostgreSQL database (Supabase, Neon, or local Postgres):
+
 ```bash
 cd backend
-./mvnw clean test          # Run automated unit test suite (17 tests)
-./mvnw spring-boot:run     # Start backend at http://localhost:8080
+cp .env.example .env       # Fill in SUPABASE_DB_URL, SUPABASE_DB_USER, SUPABASE_DB_PASSWORD
+./mvnw test-compile        # Compile source & tests
+./mvnw test                # Run unit tests (uses H2 in-memory DB)
+./mvnw spring-boot:run     # http://localhost:8080 (Swagger UI: /swagger-ui.html)
 ```
 
-### 2. Run Frontend
-Open `frontend/index.html` directly in your browser or serve via any static HTTP server.
+### Environment Variables
 
----
+**Frontend (`frontend/.env`):**
+- `VITE_API_BASE_URL` — Base URL of your Spring Boot API (e.g. `http://localhost:8080` or your Render/Railway domain).
 
-## 🌐 Cloud Deployment (Vercel & Render)
+**Backend (`backend/src/main/resources/application.properties`):**
+- `PORT` — HTTP port (default `8080`)
+- `FRONTEND_URL` — Allowed CORS origin (e.g. your Vercel deployment URL)
+- `SUPABASE_DB_URL` — JDBC URL for PostgreSQL (`jdbc:postgresql://.../postgres?sslmode=require`)
+- `SUPABASE_DB_USER` — Database username
+- `SUPABASE_DB_PASSWORD` — Database password
 
-For full deployment instructions, see [`docs/deployment.md`](file:///Users/shaiksohel/Downloads/loganalyzer/docs/deployment.md).
-
-- **Render Backend Blueprint**: Use [`render.yaml`](file:///Users/shaiksohel/Downloads/loganalyzer/render.yaml) with `rootDir: backend`.
-- **Vercel Frontend**: Connect `frontend/` directory with `VITE_API_BASE_URL` pointing to your Render backend domain.
+*(See [`docs/deployment.md`](docs/deployment.md) for Vercel + Render/Railway setup.)*

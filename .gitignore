@@ -27,5 +27,6 @@ target/
 # Operating System & Log Files
 .DS_Store
 *.log
+!frontend/public/samples/*.log
 logs/
 backend/logs/

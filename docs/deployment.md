@@ -1,53 +1,51 @@
-# 🌐 Deployment Guide: Vercel & Render
+# Deployment Guide — Logpulse
 
-This guide outlines step-by-step instructions for deploying the **Smart Log Analyzer** project:
-- **Frontend**: Vercel (Single-Page Dashboard)
-- **Backend**: Render (Java Spring Boot Docker Container)
-- **Database**: Supabase PostgreSQL
+Deploy **Logpulse** across **Vercel** (React + Vite frontend) and **Render** / Docker (Spring Boot 3.4 backend) with **PostgreSQL** (Supabase or Neon).
 
 ---
 
 ## 1. Backend Deployment on Render
 
-1. Connect your GitHub repository to **Render**.
-2. Select **New Web Service** and choose **Blueprint** or **Docker Service**.
-3. Set the directory context:
+1. Connect `https://github.com/ShaikSohel1/smart-log-analyzer-java` to **Render**.
+2. Create a **Web Service** using `render.yaml` or Docker:
    - **Root Directory**: `backend`
    - **Environment**: `Docker`
    - **Dockerfile Path**: `Dockerfile`
-4. Configure Environment Variables in Render Dashboard:
+3. Configure Environment Variables (matching `backend/src/main/resources/application.properties`):
    - `PORT`: `8080`
-   - `FRONTEND_URL`: `https://YOUR-VERCEL-APP.vercel.app`
-   - `SUPABASE_DB_URL`: `jdbc:postgresql://YOUR_SUPABASE_HOST:5432/postgres?sslmode=require`
-   - `SUPABASE_DB_USER`: `postgres.YOUR_PROJECT_REF`
-   - `SUPABASE_DB_PASSWORD`: `YOUR_SUPABASE_PASSWORD`
+   - `FRONTEND_URL`: `https://your-vercel-app.vercel.app`
+   - `SUPABASE_DB_URL`: `jdbc:postgresql://your-db-host:5432/postgres?sslmode=require`
+   - `SUPABASE_DB_USER`: `your_database_user`
+   - `SUPABASE_DB_PASSWORD`: `your_database_password`
 
-Render will compile the Java 17 Spring Boot JAR inside the Docker builder container and expose the API at `https://YOUR-RENDER-APP.onrender.com`.
+Health check path: `/v3/api-docs`.
 
 ---
 
 ## 2. Frontend Deployment on Vercel
 
-1. Connect your GitHub repository to **Vercel**.
-2. Create a **New Project** and configure settings:
-   - **Framework Preset**: `Other` / `Static Site`
+1. Import the repository into **Vercel**.
+2. Configure project settings (matches `frontend/vercel.json`):
    - **Root Directory**: `frontend`
-3. Add Environment Variable in Vercel Dashboard:
-   - `VITE_API_BASE_URL`: `https://YOUR-RENDER-APP.onrender.com`
-4. Deploy!
-
-Vercel will deploy your high-performance static UI and connect it to your Render backend API.
+   - **Framework Preset**: `Vite`
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+3. Set Environment Variable:
+   - `VITE_API_BASE_URL`: `https://your-backend.onrender.com`
+4. Deploy. `frontend/vercel.json` includes the SPA rewrite (`/(.*) -> /index.html`) so refreshing nested routes like `/dashboard` or `/docs` works cleanly.
 
 ---
 
-## 3. Local Development Architecture
+## 3. Local Development
 
 - **Backend**:
   ```bash
   cd backend
-  ./mvnw spring-boot:run
+  ./mvnw spring-boot:run   # http://localhost:8080
   ```
-  Runs at `http://localhost:8080`.
-
 - **Frontend**:
-  Open `frontend/index.html` directly in browser or serve via static HTTP server on `http://localhost:3000` / `http://localhost:5173`.
+  ```bash
+  cd frontend
+  npm install
+  npm run dev              # http://localhost:5173 (proxies /api to localhost:8080)
+  ```

@@ -1,0 +1,101 @@
+2026-12-20 15:45:01.012  INFO [order-service] Bootstrapped OrderServiceApplication v3.1.0 node=worker-02 ip=10.0.3.14
+2026-12-20 15:45:03.409  INFO [HikariPool-2] HikariPool-2 - Start completed (maxPoolSize=20, minIdle=5)
+2026-12-20 16:04:12.118  INFO [order-service] Synced 184 pending fulfillment jobs from queue=orders.ready
+2026-12-20 16:28:40.502  INFO [inventory-svc] Cache warm complete keys=4,912 duration=312ms
+2026-12-20 17:12:09.840  INFO [payment-svc] Settlement batch #9041 completed amount=42180.50 status=OK
+2026-12-20 17:55:21.304  INFO [notification-svc] Dispatched 68 order confirmation emails via SMTP relay
+2026-12-20 18:30:11.007  INFO [order-service] Processed checkout orderId=ORD-5102 latency=48ms ip=192.0.2.19
+2026-12-20 19:14:55.661  WARN [HikariPool-2] Connection validation latency elevated (480ms) active=14/20 waiting=2
+2026-12-20 19:15:02.119  INFO [HikariPool-2] Pool pressure normalized active=7/20 waiting=0
+2026-12-20 20:02:18.902  ERROR [order-service] Unhandled NullPointerException while calculating shipping discount orderId=ORD-5198
+java.lang.NullPointerException: Cannot invoke "Address.getPostalCode()" because "shippingAddress" is null
+	at com.acme.orders.service.ShippingCalculator.estimateRate(ShippingCalculator.java:84)
+	at com.acme.orders.service.OrderWorkflowService.prepareOrder(OrderWorkflowService.java:142)
+2026-12-20 20:02:19.015  WARN [order-service] Order ORD-5198 moved to dead-letter queue=orders.dlq reason=missing_address
+2026-12-20 20:41:09.330  INFO [inventory-svc] Stock reservation committed sku=SKU-204 qty=3
+2026-12-20 21:19:44.712  INFO [payment-svc] Health probe UP latency=6ms ip=10.0.3.22
+2026-12-20 22:08:30.225  WARN [payment-svc] Upstream provider retry 1/3 for tx=TX-88301 reason=read_timeout
+2026-12-20 22:08:32.890  INFO [payment-svc] Upstream retry succeeded for tx=TX-88301 latency=612ms
+2026-12-20 23:05:14.009  INFO [scheduler] Nightly reconciliation completed matched=3,104 mismatches=0
+2026-12-21 00:12:41.518  INFO [order-service] Processed checkout orderId=ORD-5241 latency=43ms ip=192.0.2.31
+2026-12-21 01:28:03.904  INFO [metrics] JVM heap used=388MB/1024MB gc_pause_p95=11ms
+2026-12-21 02:40:19.112  INFO [inventory-svc] Snapshot backup uploaded object=inv-2026-12-21.parquet size=18.4MB
+2026-12-21 04:05:37.441  INFO [order-service] Health probe UP latency=4ms ip=10.0.3.14
+2026-12-21 05:18:22.008  WARN [HikariPool-2] HikariPool - Connection is not available, request timed out after 30001ms. active=20 idle=0 waiting=11
+2026-12-21 05:18:22.044  ERROR [order-service] Failed to persist order audit record orderId=ORD-5309
+org.springframework.dao.DataAccessResourceFailureException: Unable to acquire JDBC Connection; nested exception is java.sql.SQLTransientConnectionException
+	at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:251)
+	at com.acme.orders.repository.OrderAuditWriter.save(OrderAuditWriter.java:63)
+2026-12-21 05:18:24.119  WARN [HikariPool-2] HikariPool - Connection is not available, request timed out after 30000ms. active=20 idle=0 waiting=18
+2026-12-21 05:18:24.160  ERROR [billing-svc] Invoice query aborted for tenant=acme-west
+org.springframework.dao.DataAccessResourceFailureException: HikariPool-2 - Connection is not available, request timed out after 30000ms
+	at com.acme.billing.repository.InvoiceRepository.findPending(InvoiceRepository.java:91)
+	at com.acme.billing.service.InvoiceBatchService.run(InvoiceBatchService.java:47)
+2026-12-21 05:18:27.902  WARN [HikariPool-2] HikariPool - Connection is not available, request timed out after 30002ms. active=20 idle=0 waiting=23
+2026-12-21 05:18:28.015  ERROR [payment-svc] Timeout waiting for downstream card-vault verification tx=TX-88910
+java.util.concurrent.TimeoutException: Futures timed out after [5000] milliseconds
+	at java.base/java.util.concurrent.CompletableFuture.timedGet(CompletableFuture.java:1960)
+	at com.acme.payments.client.CardVaultClient.verify(CardVaultClient.java:118)
+2026-12-21 05:18:31.440  WARN [HikariPool-2] Circuit breaker DB_READ switched to HALF_OPEN after 3 consecutive failures
+2026-12-21 05:18:36.882  INFO [HikariPool-2] Killed 4 idle-in-transaction stale connections on db-primary.internal
+2026-12-21 05:18:41.209  INFO [HikariPool-2] Pool recovery started active=14/20 idle=6 waiting=3
+2026-12-21 05:18:49.003  INFO [HikariPool-2] Pool stabilized active=6/20 idle=14 waiting=0
+2026-12-21 05:18:52.711  INFO [order-service] Circuit breaker DB_READ transitioned back to CLOSED
+2026-12-21 05:19:10.335  INFO [order-service] Replayed 3 dead-letter messages successfully queue=orders.dlq
+2026-12-21 06:42:14.228  INFO [inventory-svc] Cache refresh complete keys=5,008 duration=294ms
+2026-12-21 07:30:05.901  INFO [notification-svc] Dispatched 91 shipping update notifications
+2026-12-21 08:15:44.112  ERROR [profile-svc] Unexpected NullPointerException rendering customer preference summary userId=usr_4190
+java.lang.NullPointerException: Cannot read field "locale" because "prefs" is null
+	at com.acme.profile.mapper.PreferenceMapper.toDto(PreferenceMapper.java:39)
+	at com.acme.profile.controller.PreferenceController.getSummary(PreferenceController.java:58)
+2026-12-21 08:15:45.004  INFO [profile-svc] Fallback default locale applied for userId=usr_4190
+2026-12-21 09:04:19.660  INFO [order-service] Processed checkout orderId=ORD-5411 latency=51ms ip=192.0.2.48
+2026-12-21 09:52:08.301  WARN [payment-svc] External webhook delivery delayed endpoint=https://hooks.example.test/pay elapsed=3210ms
+2026-12-21 09:52:13.884  ERROR [payment-svc] TimeoutException calling tax calculation service orderId=ORD-5428
+java.util.concurrent.TimeoutException: Tax service did not respond within 4000ms
+	at com.acme.payments.client.TaxEngineClient.calculate(TaxEngineClient.java:74)
+	at com.acme.payments.service.CheckoutService.finalizeTotal(CheckoutService.java:162)
+2026-12-21 09:52:14.129  WARN [payment-svc] Applied cached regional tax table fallback for orderId=ORD-5428
+2026-12-21 10:33:41.550  INFO [billing-svc] Generated 420 monthly PDF statements duration=18.2s
+2026-12-21 11:19:02.114  WARN [HikariPool-2] HikariPool - Connection is not available, request timed out after 10002ms. active=20 idle=0 waiting=6
+2026-12-21 11:19:05.840  INFO [HikariPool-2] Autoscaled read-replica connections active=11/20 idle=9 waiting=0
+2026-12-21 11:19:09.120  INFO [HikariPool-2] HikariPool-2 recovered; p95 query latency back to 24ms
+2026-12-21 11:55:27.405  ERROR [order-service] Failed to load promotion rules for campaign=WINTER26
+org.springframework.dao.DataAccessResourceFailureException: Read timed out executing SELECT * FROM promotions WHERE active = true
+	at com.acme.orders.repository.PromotionRepository.findActive(PromotionRepository.java:52)
+	at com.acme.orders.service.OrderPricingService.applyPromotions(OrderPricingService.java:108)
+2026-12-21 11:55:28.009  INFO [order-service] Served promotion rules from Redis L2 cache age=120s
+2026-12-21 12:24:16.773  INFO [inventory-svc] Warehouse sync completed region=us-east-1 records=1,240
+2026-12-21 13:01:49.302  INFO [payment-svc] Settlement batch #9049 completed amount=61940.00 status=OK
+2026-12-21 13:34:08.118  ERROR [search-svc] TimeoutException querying product index shard=2
+java.util.concurrent.TimeoutException: Index search exceeded SLA budget of 1500ms
+	at com.acme.search.client.CatalogIndexClient.query(CatalogIndexClient.java:103)
+	at com.acme.search.service.SearchFacade.search(SearchFacade.java:61)
+2026-12-21 13:34:09.205  INFO [search-svc] Shard 2 failover routed traffic to healthy replica shard=2b
+2026-12-21 14:05:12.664  INFO [order-service] Processed checkout orderId=ORD-5501 latency=39ms ip=192.0.2.77
+2026-12-21 14:22:31.902  WARN [HikariPool-2] Thread starvation warning on worker-02 elapsed=1200ms
+2026-12-21 14:22:36.440  INFO [HikariPool-2] Worker pool stabilized active=5/20 idle=15 waiting=0
+2026-12-21 14:38:04.219  ERROR [billing-svc] NullPointerException serializing invoice line item id=LI-9914
+java.lang.NullPointerException: Cannot invoke "BigDecimal.setScale(int)" because "unitPrice" is null
+	at com.acme.billing.mapper.InvoiceMapper.toLineItem(InvoiceMapper.java:67)
+	at com.acme.billing.service.InvoicePdfService.render(InvoicePdfService.java:114)
+2026-12-21 14:38:04.889  INFO [billing-svc] Marked invoice id=LI-9914 for manual review queue
+2026-12-21 14:49:52.104  INFO [notification-svc] Queue depth healthy depth=4 lag=0.2s
+2026-12-21 14:52:10.312  WARN [inventory-svc] Cache miss spike on sku=SKU-884 fallback=db_read latency=64ms
+2026-12-21 14:53:44.018  INFO [inventory-svc] Repopulated hot key sku=SKU-884 ttl=600s
+2026-12-21 14:55:02.771  INFO [payment-svc] Card token rotation completed keys=3 status=OK
+2026-12-21 14:56:19.205  WARN [order-service] Slow query detected query=findOpenOrdersByRegion elapsed=842ms
+2026-12-21 14:57:08.994  INFO [order-service] Query plan index hint active region=us-east-1 elapsed=31ms
+2026-12-21 14:58:19.338  INFO [order-service] Processed checkout orderId=ORD-5540 latency=42ms ip=192.0.2.84
+2026-12-21 15:00:00.112  INFO [scheduler] Hourly SLA summary emitted success_rate=99.4% p95=49ms
+2026-12-21 15:01:28.409  INFO [billing-svc] Webhook ack received provider=stripe-sim event=evt_9021
+2026-12-21 15:02:47.615  INFO [search-svc] Index merge completed segment=seg_14 size=64MB
+2026-12-21 15:03:33.220  INFO [profile-svc] Health probe UP latency=5ms ip=10.0.3.28
+2026-12-21 15:04:11.005  INFO [HikariPool-2] Routine pool health check OK active=4/20 idle=16 waiting=0
+2026-12-21 15:06:18.442  INFO [notification-svc] Delivered 24 tracking emails batch_id=NT-410
+2026-12-21 15:07:55.109  INFO [inventory-svc] Warehouse sync heartbeat OK lag=0ms
+2026-12-21 15:09:27.619  INFO [metrics] JVM heap used=401MB/1024MB error_rate=0.4% status=STABLE
+2026-12-21 15:11:14.880  INFO [order-service] Processed checkout orderId=ORD-5544 latency=38ms ip=192.0.2.93
+2026-12-21 15:12:40.214  INFO [payment-svc] Health probe UP latency=4ms ip=10.0.3.22
+2026-12-21 15:13:02.441  INFO [order-service] All microservice health probes returned UP (200 OK)
+2026-12-21 15:15:01.102  INFO [bootstrap] Heartbeat OK node=worker-02 uptime=23h30m

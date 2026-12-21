@@ -1,99 +1,96 @@
-# 📡 REST API Specification
+# REST API Specification — Logpulse
 
-The Smart Log Analyzer backend provides RESTful JSON endpoints wrapped in a standardized `ApiResponse<T>` envelope schema:
+The Logpulse backend (`LogAnalyzerController`) exposes REST endpoints wrapped in a standardized `ApiResponse<T>` envelope:
 
 ```json
 {
   "success": true,
   "message": "Operation response description",
   "status": 200,
-  "timestamp": "2026-10-04T18:03:46.153",
+  "timestamp": "2026-12-21T15:15:10.301",
   "data": { ... }
 }
 ```
 
 ---
 
-## 🚀 Endpoints
+## Endpoints
 
 ### 1. Upload & Analyze Log File
 - **Endpoint**: `POST /api/logs/analyze`
 - **Consumes**: `multipart/form-data`
 - **Produces**: `application/json`
-- **Parameters**: `file` (Multipart file, required, max 10MB, allowed extensions: `.log`, `.txt`, `.out`)
+- **Parameters**: `file` (required, max 10 MB, allowed extensions: `.log`, `.txt`, `.out`)
 
-#### Successful Response (200 OK):
 ```json
 {
   "success": true,
   "message": "Log file analyzed successfully.",
   "status": 200,
-  "timestamp": "2026-10-04T18:03:46.153",
+  "timestamp": "2026-12-21T15:15:10.301",
   "data": {
-    "id": 1,
-    "fileName": "sample.log",
-    "fileSize": 5469,
-    "totalLogs": 57,
-    "errors": 6,
-    "errorCount": 6,
-    "failedLogins": 43,
-    "suspiciousIpCount": 4,
+    "id": 14,
+    "fileName": "spring-boot-auth-attack.log",
+    "fileSize": 15074,
+    "totalLogs": 120,
+    "errors": 16,
+    "errorCount": 16,
+    "failedLogins": 24,
+    "suspiciousIpCount": 3,
     "suspiciousIPs": {
-      "198.51.100.45": 18,
-      "203.0.113.195": 12,
-      "45.33.32.156": 7,
-      "192.168.1.100": 6
+      "203.0.113.42": 18,
+      "198.51.100.17": 16
     },
     "ipActivities": [
       {
-        "ipAddress": "198.51.100.45",
+        "ipAddress": "203.0.113.42",
         "attemptCount": 18,
         "riskLevel": "CRITICAL",
         "recommendation": "Immediately block IP at firewall level and trigger incident response workflow."
       }
     ],
     "overallStatus": "CRITICAL_ALERT",
-    "processedAt": "2026-10-04T18:03:44.138"
+    "processedAt": "2026-12-21T15:15:10.298"
   }
 }
 ```
 
-#### Error Response (400 Bad Request):
+Error response (`400 Bad Request` / `413 Payload Too Large`):
 ```json
 {
   "success": false,
   "message": "Invalid file extension. Allowed extensions are .log, .txt, .out",
   "status": 400,
-  "timestamp": "2026-10-04T18:03:46.153",
+  "timestamp": "2026-12-21T15:15:10.301",
   "data": null
 }
 ```
 
 ---
 
-### 2. Analyze Built-in Sample Log
+### 2. Analyze Built-In Sample Log
 - **Endpoint**: `GET /api/logs/sample`
 - **Produces**: `application/json`
-- **Description**: Analyzes built-in demonstration `sample.log` file.
+- **Description**: Analyzes the repository's built-in `sample.log` file on the backend.
 
 ---
 
 ### 3. Fetch Recent Analysis History
 - **Endpoint**: `GET /api/logs/history`
 - **Produces**: `application/json`
-- **Description**: Returns top 10 most recent log reports stored in Supabase PostgreSQL ordered by creation date descending.
+- **Description**: Returns the 10 most recent persisted `LogReport` summaries ordered newest first.
 
 ---
 
-### 4. Fetch Report Details By ID
+### 4. Fetch Report Details by ID
 - **Endpoint**: `GET /api/logs/history/{id}`
 - **Produces**: `application/json`
-- **Path Parameter**: `id` (Long, required)
+- **Path Parameter**: `id` (`Long`, required)
 
 ---
 
-## 📖 Swagger / OpenAPI 3
+## Interactive API Docs
 
-Interactive Swagger UI documentation is accessible at:
 - **Swagger UI**: `/swagger-ui.html`
-- **OpenAPI JSON Spec**: `/v3/api-docs`
+- **OpenAPI 3 Spec**: `/v3/api-docs`
+- **Frontend Reference Page**: `/rules/api-docs`

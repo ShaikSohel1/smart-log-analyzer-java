@@ -1,0 +1,120 @@
+2026-12-20 15:40:02.114  INFO [bootstrap] Starting SmartLogGatewayApplication v2.4.1 using Java 17.0.12 on prod-auth-01
+2026-12-20 15:40:02.842  INFO [config] Active profiles: prod,security-strict,metrics
+2026-12-20 15:40:04.205  INFO [HikariPool-1] HikariPool-1 - Starting...
+2026-12-20 15:40:04.918  INFO [HikariPool-1] HikariPool-1 - Start completed. Connected to db-primary.internal:5432
+2026-12-20 15:40:05.311  INFO [security-filter] Loaded 14 JWT validation rules and IP rate limiter (5 req/min auth window)
+2026-12-20 15:40:06.004  INFO [actuator] Exposing 3 endpoint(s) beneath base path '/actuator' (health, info, prometheus)
+2026-12-20 15:40:06.489  INFO [tomcat] Tomcat started on port 8080 (http) with context path ''
+2026-12-20 15:40:07.102  INFO [bootstrap] Started SmartLogGatewayApplication in 5.218 seconds
+2026-12-20 16:02:14.221  INFO [http-access] GET /actuator/health status=200 latency=4ms ip=10.0.1.5
+2026-12-20 16:15:41.008  INFO [auth-service] POST /api/auth/login status=200 user=elena.martinez ip=192.0.2.14 latency=82ms
+2026-12-20 16:16:09.412  INFO [order-api] GET /api/orders?page=0&size=20 status=200 user=elena.martinez ip=192.0.2.14 latency=34ms
+2026-12-20 16:28:53.770  INFO [auth-service] POST /api/auth/refresh status=200 user=elena.martinez ip=192.0.2.14 latency=19ms
+2026-12-20 17:04:11.129  INFO [auth-service] POST /api/auth/login status=200 user=marcus.chen ip=192.0.2.28 latency=76ms
+2026-12-20 17:09:44.510  INFO [profile-api] GET /api/users/me status=200 user=marcus.chen ip=192.0.2.28 latency=22ms
+2026-12-20 17:32:01.005  INFO [http-access] GET /actuator/health status=200 latency=3ms ip=10.0.1.5
+2026-12-20 18:11:27.388  INFO [billing-api] GET /api/invoices/INV-4402 status=200 user=priya.nair ip=192.0.2.35 latency=41ms
+2026-12-20 18:14:52.904  INFO [auth-service] POST /api/auth/refresh status=200 user=priya.nair ip=192.0.2.35 latency=17ms
+2026-12-20 18:45:03.112  INFO [http-access] GET /api/catalog/items status=200 ip=192.0.2.41 latency=29ms
+2026-12-20 19:18:22.419  INFO [auth-service] POST /api/auth/login status=200 user=david.okafor ip=192.0.2.63 latency=69ms
+2026-12-20 19:21:05.881  INFO [order-api] POST /api/orders status=201 user=david.okafor ip=192.0.2.63 latency=94ms
+2026-12-20 20:05:19.203  INFO [http-access] GET /actuator/health status=200 latency=4ms ip=10.0.1.5
+2026-12-20 20:22:40.664  INFO [auth-service] POST /api/auth/login status=200 user=hannah.lee ip=192.0.2.72 latency=73ms
+2026-12-20 20:39:11.150  INFO [auth-service] POST /api/auth/refresh status=200 user=hannah.lee ip=192.0.2.72 latency=16ms
+2026-12-20 21:14:08.554  WARN [security-filter] GET /admin status=401 reason="Missing bearer token" ip=198.51.100.17 ua="curl/8.4.0"
+2026-12-20 21:14:11.019  WARN [security-filter] GET /admin/config status=403 reason="Access denied" ip=198.51.100.17 ua="curl/8.4.0"
+2026-12-20 21:14:14.772  WARN [security-filter] GET /api/users status=401 reason="Invalid JWT signature" ip=198.51.100.17 ua="curl/8.4.0"
+2026-12-20 21:14:18.301  WARN [security-filter] GET /api/users/export status=403 reason="Role ADMIN required" ip=198.51.100.17 ua="curl/8.4.0"
+2026-12-20 21:14:22.495  WARN [security-filter] GET /actuator/env status=403 reason="Endpoint restricted" ip=198.51.100.17 ua="curl/8.4.0"
+2026-12-20 21:14:26.108  WARN [security-filter] GET /actuator/beans status=403 reason="Endpoint restricted" ip=198.51.100.17 ua="curl/8.4.0"
+2026-12-20 21:14:30.942  WARN [security-filter] GET /admin/login status=401 reason="Unauthorized probe" ip=198.51.100.17 ua="python-requests/2.31"
+2026-12-20 21:14:35.224  ERROR [security-filter] GET /actuator/env status=403 reason="Repeated forbidden probe blocked" ip=198.51.100.17
+2026-12-20 21:15:02.008  INFO [http-access] GET /api/catalog/featured status=200 ip=192.0.2.88 latency=24ms
+2026-12-20 22:01:17.340  INFO [auth-service] POST /api/auth/login status=200 user=omar.hassan ip=192.0.2.91 latency=81ms
+2026-12-20 22:12:45.109  INFO [auth-service] POST /api/auth/refresh status=200 user=omar.hassan ip=192.0.2.91 latency=18ms
+2026-12-20 22:48:00.221  INFO [scheduler] Daily session cleanup completed removed=412 duration=63ms
+2026-12-20 23:19:03.401  INFO [http-access] GET /actuator/health status=200 latency=3ms ip=10.0.1.5
+2026-12-20 23:54:12.710  INFO [auth-service] POST /api/auth/login status=200 user=sophie.dubois ip=192.0.2.104 latency=77ms
+2026-12-21 00:31:15.209  INFO [order-api] GET /api/orders/ORD-8812 status=200 user=sophie.dubois ip=192.0.2.104 latency=28ms
+2026-12-21 01:08:44.003  INFO [http-access] GET /actuator/prometheus status=200 ip=10.0.1.9 latency=9ms
+2026-12-21 02:15:00.118  INFO [audit-writer] Archived 1,280 authentication events to cold partition
+2026-12-21 03:02:19.440  INFO [http-access] GET /actuator/health status=200 latency=3ms ip=10.0.1.5
+2026-12-21 03:44:27.801  INFO [security-filter] GET /api/users status=401 reason="Expired token" ip=192.0.2.119 latency=6ms
+2026-12-21 03:44:31.224  INFO [auth-service] POST /api/auth/refresh status=200 user=noah.patel ip=192.0.2.119 latency=19ms
+2026-12-21 04:20:09.512  INFO [http-access] GET /api/catalog/items status=200 ip=192.0.2.126 latency=31ms
+2026-12-21 05:11:38.902  INFO [auth-service] POST /api/auth/login status=200 user=claire.kim ip=192.0.2.133 latency=74ms
+2026-12-21 05:45:02.117  INFO [http-access] GET /actuator/health status=200 latency=4ms ip=10.0.1.5
+2026-12-21 06:18:55.349  WARN [security-filter] GET /admin status=401 reason="Missing bearer token" ip=198.51.100.17 ua="python-requests/2.31"
+2026-12-21 06:19:01.702  WARN [security-filter] GET /api/users status=403 reason="Access denied" ip=198.51.100.17 ua="python-requests/2.31"
+2026-12-21 06:19:06.118  WARN [security-filter] GET /actuator/env status=403 reason="Endpoint restricted" ip=198.51.100.17 ua="python-requests/2.31"
+2026-12-21 06:19:11.490  WARN [security-filter] GET /actuator/heapdump status=403 reason="Endpoint restricted" ip=198.51.100.17 ua="python-requests/2.31"
+2026-12-21 06:19:16.885  ERROR [security-filter] GET /admin/users status=403 reason="Rate limit triggered for scanner" ip=198.51.100.17
+2026-12-21 07:03:21.004  INFO [auth-service] POST /api/auth/login status=200 user=lucas.rossi ip=192.0.2.142 latency=70ms
+2026-12-21 07:15:49.218  INFO [billing-api] GET /api/invoices status=200 user=lucas.rossi ip=192.0.2.142 latency=38ms
+2026-12-21 07:52:06.640  INFO [auth-service] POST /api/auth/refresh status=200 user=lucas.rossi ip=192.0.2.142 latency=15ms
+2026-12-21 08:25:13.102  INFO [http-access] GET /actuator/health status=200 latency=3ms ip=10.0.1.5
+2026-12-21 08:58:31.500  INFO [auth-service] POST /api/auth/login status=200 user=amira.ali ip=192.0.2.155 latency=72ms
+2026-12-21 09:30:10.014  INFO [order-api] POST /api/orders status=201 user=amira.ali ip=192.0.2.155 latency=88ms
+2026-12-21 10:12:44.889  INFO [auth-service] POST /api/auth/login status=200 user=thomas.wright ip=192.0.2.164 latency=67ms
+2026-12-21 10:14:02.111  INFO [auth-service] POST /api/auth/refresh status=200 user=thomas.wright ip=192.0.2.164 latency=14ms
+2026-12-21 10:49:18.203  INFO [http-access] GET /api/catalog/search?q=sensor status=200 ip=192.0.2.171 latency=42ms
+2026-12-21 11:21:05.771  INFO [auth-service] POST /api/auth/login status=200 user=nina.kowalski ip=192.0.2.180 latency=79ms
+2026-12-21 11:55:39.320  INFO [http-access] GET /actuator/health status=200 latency=3ms ip=10.0.1.5
+2026-12-21 12:18:22.410  INFO [profile-api] PUT /api/users/me status=200 user=nina.kowalski ip=192.0.2.180 latency=51ms
+2026-12-21 12:42:01.007  WARN [auth-service] POST /api/auth/login status=401 Failed password for invalid user admin from 203.0.113.42 attempt=1/5
+2026-12-21 12:42:06.192  WARN [auth-service] POST /api/auth/login status=401 Failed password for invalid user root from 203.0.113.42 attempt=2/5
+2026-12-21 12:42:11.404  WARN [auth-service] POST /api/auth/login status=401 Failed password for invalid user administrator from 203.0.113.42 attempt=3/5
+2026-12-21 12:42:16.819  WARN [auth-service] POST /api/auth/login status=401 Failed password for invalid user sysadmin from 203.0.113.42 attempt=4/5
+2026-12-21 12:42:22.044  WARN [auth-service] POST /api/auth/login status=401 Failed password for invalid user ops_bot from 203.0.113.42 attempt=5/5
+2026-12-21 12:42:27.310  ERROR [auth-service] POST /api/auth/login status=401 Failed password for user elena.martinez from 203.0.113.42 reason="Threshold exceeded (6/5)"
+2026-12-21 12:42:33.105  ERROR [auth-service] POST /api/auth/login status=401 Failed password for user elena.martinez from 203.0.113.42 reason="Brute-force burst detected"
+2026-12-21 12:42:38.942  ERROR [auth-service] POST /api/auth/login status=401 Failed password for user marcus.chen from 203.0.113.42 reason="Bad credentials"
+2026-12-21 12:42:44.518  ERROR [auth-service] POST /api/auth/login status=401 Failed password for user marcus.chen from 203.0.113.42 reason="Bad credentials"
+2026-12-21 12:42:50.229  ERROR [auth-service] POST /api/auth/login status=401 Failed password for user deploy_svc from 203.0.113.42 reason="Unknown account"
+2026-12-21 12:42:55.774  ERROR [auth-service] POST /api/auth/login status=401 Failed password for user db_admin from 203.0.113.42 reason="Unknown account"
+2026-12-21 12:43:01.088  ERROR [auth-service] POST /api/auth/login status=401 Failed password for user ci_runner from 203.0.113.42 reason="Unknown account"
+2026-12-21 12:43:07.603  ERROR [auth-service] POST /api/auth/login status=401 Failed password for user priya.nair from 203.0.113.42 reason="Bad credentials"
+2026-12-21 12:43:13.214  ERROR [auth-service] POST /api/auth/login status=401 Failed password for user priya.nair from 203.0.113.42 reason="Account lockout warning"
+2026-12-21 12:43:18.911  ERROR [auth-service] POST /api/auth/login status=401 Failed password for user backup_user from 203.0.113.42 reason="Unknown account"
+2026-12-21 12:43:24.309  ERROR [auth-service] POST /api/auth/login status=401 Failed password for user test_admin from 203.0.113.42 reason="Unknown account"
+2026-12-21 12:43:30.145  ERROR [auth-service] POST /api/auth/login status=401 Failed password for user support_lead from 203.0.113.42 reason="Unknown account"
+2026-12-21 12:43:35.892  ERROR [auth-service] POST /api/auth/login status=401 Failed password for user david.okafor from 203.0.113.42 reason="Bad credentials"
+2026-12-21 12:43:41.201  ERROR [security-alert] CRITICAL brute-force alert raised for ip=203.0.113.42 attempts=18 window=101s
+2026-12-21 12:43:45.004  INFO [rate-limiter] Temporary block rule queued for ip=203.0.113.42 ttl=3600s
+2026-12-21 12:44:02.118  INFO [auth-service] POST /api/auth/refresh status=200 user=elena.martinez ip=192.0.2.14 latency=18ms
+2026-12-21 12:51:19.442  INFO [auth-service] POST /api/auth/login status=200 user=sam.alvarez ip=192.0.2.192 latency=71ms
+2026-12-21 13:04:11.608  INFO [http-access] GET /actuator/health status=200 latency=4ms ip=10.0.1.5
+2026-12-21 13:18:29.210  WARN [security-filter] GET /api/users status=401 reason="Missing bearer token" ip=198.51.100.17 ua="curl/8.4.0"
+2026-12-21 13:18:33.541  WARN [security-filter] GET /admin/metrics status=403 reason="Access denied" ip=198.51.100.17 ua="curl/8.4.0"
+2026-12-21 13:18:38.012  WARN [security-filter] GET /actuator/env status=403 reason="Endpoint restricted" ip=198.51.100.17 ua="curl/8.4.0"
+2026-12-21 13:25:44.991  INFO [order-api] GET /api/orders?page=0&size=20 status=200 user=sam.alvarez ip=192.0.2.192 latency=31ms
+2026-12-21 13:41:09.120  INFO [auth-service] POST /api/auth/login status=200 user=rachel.park ip=192.0.2.201 latency=68ms
+2026-12-21 13:55:27.405  INFO [billing-api] POST /api/invoices/INV-4499/pay status=200 user=rachel.park ip=192.0.2.201 latency=112ms
+2026-12-21 14:08:11.219  INFO [auth-service] POST /api/auth/refresh status=200 user=rachel.park ip=192.0.2.201 latency=15ms
+2026-12-21 14:16:33.802  INFO [http-access] GET /actuator/health status=200 latency=3ms ip=10.0.1.5
+2026-12-21 14:22:18.440  WARN [auth-service] POST /api/auth/login status=401 Failed password for user guest_demo from 198.51.100.24 reason="Bad credentials"
+2026-12-21 14:22:24.918  WARN [auth-service] POST /api/auth/login status=401 Failed password for user guest_demo from 198.51.100.24 reason="Bad credentials"
+2026-12-21 14:22:31.209  WARN [auth-service] POST /api/auth/login status=401 Failed password for user guest_demo from 198.51.100.24 reason="Bad credentials"
+2026-12-21 14:22:39.441  WARN [auth-service] POST /api/auth/login status=401 Failed password for user guest_demo from 198.51.100.24 reason="Bad credentials"
+2026-12-21 14:22:47.105  WARN [auth-service] POST /api/auth/login status=401 Failed password for user guest_demo from 198.51.100.24 reason="Bad credentials"
+2026-12-21 14:22:55.882  WARN [auth-service] POST /api/auth/login status=401 Failed password for user guest_demo from 198.51.100.24 reason="Threshold reached (6/5)"
+2026-12-21 14:23:02.011  INFO [rate-limiter] Elevated monitoring enabled for ip=198.51.100.24
+2026-12-21 14:30:14.700  INFO [auth-service] POST /api/auth/login status=200 user=omar.hassan ip=192.0.2.91 latency=75ms
+2026-12-21 14:35:08.318  INFO [profile-api] GET /api/users/me status=200 user=omar.hassan ip=192.0.2.91 latency=21ms
+2026-12-21 14:40:22.104  INFO [http-access] GET /api/catalog/items status=200 ip=192.0.2.212 latency=26ms
+2026-12-21 14:45:19.882  INFO [metrics] Micrometer exported jvm.memory.used=412MB cpu.usage=0.28
+2026-12-21 14:48:03.511  INFO [auth-service] POST /api/auth/refresh status=200 user=marcus.chen ip=192.0.2.28 latency=17ms
+2026-12-21 14:52:41.903  INFO [http-access] GET /actuator/health status=200 latency=3ms ip=10.0.1.5
+2026-12-21 14:56:12.008  INFO [auth-service] POST /api/auth/login status=200 user=leo.fernandez ip=192.0.2.224 latency=71ms
+2026-12-21 14:58:05.331  INFO [order-api] POST /api/orders status=201 user=leo.fernandez ip=192.0.2.224 latency=92ms
+2026-12-21 15:01:44.119  INFO [http-access] GET /api/orders/ORD-8901 status=200 user=leo.fernandez ip=192.0.2.224 latency=29ms
+2026-12-21 15:04:12.662  INFO [auth-service] POST /api/auth/refresh status=200 user=leo.fernandez ip=192.0.2.224 latency=16ms
+2026-12-21 15:06:00.205  INFO [http-access] GET /actuator/health status=200 latency=3ms ip=10.0.1.5
+2026-12-21 15:08:21.740  INFO [audit-writer] Persisted security summary snapshot id=9042 status=CRITICAL_ALERT
+2026-12-21 15:09:49.113  INFO [auth-service] POST /api/auth/login status=200 user=maya.lin ip=192.0.2.237 latency=69ms
+2026-12-21 15:11:02.448  INFO [profile-api] GET /api/users/me status=200 user=maya.lin ip=192.0.2.237 latency=19ms
+2026-12-21 15:12:30.892  INFO [http-access] GET /api/catalog/featured status=200 ip=192.0.2.244 latency=23ms
+2026-12-21 15:13:15.019  INFO [auth-service] POST /api/auth/refresh status=200 user=maya.lin ip=192.0.2.237 latency=15ms
+2026-12-21 15:14:04.510  INFO [http-access] GET /actuator/health status=200 latency=3ms ip=10.0.1.5
+2026-12-21 15:14:48.902  INFO [metrics] Active sessions=84 blocked_ips=1 p95_latency=44ms
+2026-12-21 15:15:10.301  INFO [http-access] GET /api/status status=200 ip=10.0.1.5 latency=2ms
