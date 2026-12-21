@@ -28,5 +28,6 @@ target/
 .DS_Store
 *.log
 !frontend/public/samples/*.log
+!backend/src/main/resources/sample.log
 logs/
 backend/logs/

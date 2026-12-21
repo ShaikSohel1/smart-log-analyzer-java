@@ -1,4 +1,4 @@
-import { loadSampleLog, SAMPLE_LOGS } from '../data/sampleLogs';
+import { loadSampleLog, SAMPLE_LOGS } from '../data/sampleLogs.js';
 
 const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
