@@ -13,10 +13,14 @@ import lombok.NoArgsConstructor;
 public class LogReportSummaryDto {
     private Long id;
     private String fileName;
+    private long fileSize;
     private int totalLogs;
     private int errorCount;
+    private int warnCount;
     private int failedLogins;
     private int suspiciousIpCount;
+    private String logFormat;
+    private long processingTimeMs;
     private String overallStatus;
     private LocalDateTime createdAt;
 }

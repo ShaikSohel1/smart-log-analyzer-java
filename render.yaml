@@ -16,4 +16,4 @@ services:
         sync: false
       - key: SUPABASE_DB_PASSWORD
         sync: false
-    healthCheckPath: /v3/api-docs
+    healthCheckPath: /actuator/health

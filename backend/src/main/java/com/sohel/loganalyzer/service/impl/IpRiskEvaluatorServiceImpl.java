@@ -1,19 +1,23 @@
 package com.sohel.loganalyzer.service.impl;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import org.springframework.stereotype.Service;
-
 import com.sohel.loganalyzer.dto.IpActivityDto;
 import com.sohel.loganalyzer.service.IpRiskEvaluatorService;
+import org.springframework.stereotype.Service;
 
 @Service
 public class IpRiskEvaluatorServiceImpl implements IpRiskEvaluatorService {
 
     @Override
     public IpActivityDto evaluateRisk(String ip, int attemptCount) {
+        return evaluateRisk(ip, attemptCount, Collections.emptyList());
+    }
+
+    public IpActivityDto evaluateRisk(String ip, int attemptCount, List<String> targetedUsers) {
         String riskLevel;
         String recommendation;
 
@@ -36,18 +40,27 @@ public class IpRiskEvaluatorServiceImpl implements IpRiskEvaluatorService {
                 .attemptCount(attemptCount)
                 .riskLevel(riskLevel)
                 .recommendation(recommendation)
+                .targetedUsers(targetedUsers != null ? targetedUsers : Collections.emptyList())
                 .build();
     }
 
     @Override
     public List<IpActivityDto> evaluateAll(Map<String, Integer> suspiciousIpMap) {
+        return evaluateAll(suspiciousIpMap, Collections.emptyMap());
+    }
+
+    @Override
+    public List<IpActivityDto> evaluateAll(Map<String, Integer> suspiciousIpMap, Map<String, List<String>> ipTargetedUsers) {
         List<IpActivityDto> list = new ArrayList<>();
         if (suspiciousIpMap == null) {
             return list;
         }
 
         for (Map.Entry<String, Integer> entry : suspiciousIpMap.entrySet()) {
-            list.add(evaluateRisk(entry.getKey(), entry.getValue()));
+            List<String> users = ipTargetedUsers != null
+                    ? ipTargetedUsers.getOrDefault(entry.getKey(), Collections.emptyList())
+                    : Collections.emptyList();
+            list.add(evaluateRisk(entry.getKey(), entry.getValue(), users));
         }
 
         list.sort(Comparator.comparingInt(IpActivityDto::getAttemptCount).reversed());
