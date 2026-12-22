@@ -1,6 +1,6 @@
 # System Architecture — Logpulse
 
-**Logpulse** (`Logpulse — Smart Log Analyzer`) uses a decoupled architecture pairing a **Java 17 + Spring Boot 3.4** backend with a multi-page **React (Vite + Tailwind CSS v4)** frontend.
+**Logpulse** (`Logpulse — Smart Log Analyzer`) uses a decoupled architecture pairing a **Java 21 + Spring Boot 3.4.3** backend with a multi-page **React (Vite + Tailwind CSS v4)** frontend.
 
 ---
 
@@ -29,7 +29,7 @@
                          ▼
              ┌───────────────────────┐
              │  PostgreSQL Database  │
-             │   (Supabase / Neon)   │
+             │   Neon PostgreSQL     │
              └───────────────────────┘
 ```
 

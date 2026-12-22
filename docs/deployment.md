@@ -1,6 +1,6 @@
 # Deployment Guide — Logpulse
 
-Deploy **Logpulse** across **Vercel** (React + Vite frontend) and **Render** / Docker (Spring Boot 3.4 backend) with **PostgreSQL** (Supabase or Neon).
+Deploy **Logpulse** across **Vercel** (React + Vite frontend) and **Render** / Docker (Spring Boot 3.4.3 / Java 21 backend) with **Neon PostgreSQL**.
 
 ---
 
@@ -14,11 +14,12 @@ Deploy **Logpulse** across **Vercel** (React + Vite frontend) and **Render** / D
 3. Configure Environment Variables (matching `backend/src/main/resources/application.properties`):
    - `PORT`: `8080`
    - `FRONTEND_URL`: `https://your-vercel-app.vercel.app`
-   - `SUPABASE_DB_URL`: `jdbc:postgresql://your-db-host:5432/postgres?sslmode=require`
-   - `SUPABASE_DB_USER`: `your_database_user`
-   - `SUPABASE_DB_PASSWORD`: `your_database_password`
+   - `SPRING_DATASOURCE_URL`: `jdbc:postgresql://ep-your-project-pooler.region.aws.neon.tech/neondb?sslmode=require`
+   - `SPRING_DATASOURCE_USERNAME`: `your_neon_username`
+   - `SPRING_DATASOURCE_PASSWORD`: `your_neon_password`
+   - `SPRING_JPA_DDL_AUTO`: `update` (switch to `validate` once schema is initialized & verified)
 
-Health check path: `/v3/api-docs`.
+Health check path: `/actuator/health`.
 
 ---
 
@@ -32,7 +33,7 @@ Health check path: `/v3/api-docs`.
    - **Output Directory**: `dist`
 3. Set Environment Variable:
    - `VITE_API_BASE_URL`: `https://your-backend.onrender.com`
-4. Deploy. `frontend/vercel.json` includes the SPA rewrite (`/(.*) -> /index.html`) so refreshing nested routes like `/dashboard` or `/docs` works cleanly.
+4. Deploy. `frontend/vercel.json` includes the SPA rewrite so refreshing nested routes like `/dashboard` or `/docs` works cleanly.
 
 ---
 
@@ -41,11 +42,12 @@ Health check path: `/v3/api-docs`.
 - **Backend**:
   ```bash
   cd backend
-  ./mvnw spring-boot:run   # http://localhost:8080
+  set -a && source .env && set +a
+  mvn spring-boot:run   # http://localhost:8080 (use -Dspring-boot.run.profiles=dev for H2)
   ```
 - **Frontend**:
   ```bash
   cd frontend
   npm install
-  npm run dev              # http://localhost:5173 (proxies /api to localhost:8080)
+  npm run dev           # http://localhost:5173 (strictPort, proxies /api to localhost:8080)
   ```

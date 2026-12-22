@@ -1,17 +1,17 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: smart-log-analyzer-db
+    container_name: logpulse-db
     environment:
       POSTGRES_DB: loganalyzer
-      POSTGRES_USER: ${SUPABASE_DB_USER:-loganalyzer}
-      POSTGRES_PASSWORD: ${SUPABASE_DB_PASSWORD:-loganalyzer_dev_pass}
+      POSTGRES_USER: ${SPRING_DATASOURCE_USERNAME:-loganalyzer}
+      POSTGRES_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-loganalyzer_dev_pass}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${SUPABASE_DB_USER:-loganalyzer} -d loganalyzer"]
+      test: ["CMD-SHELL", "pg_isready -U ${SPRING_DATASOURCE_USERNAME:-loganalyzer} -d loganalyzer"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -21,7 +21,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: smart-log-analyzer-backend
+    container_name: logpulse-backend
     depends_on:
       postgres:
         condition: service_healthy
@@ -29,10 +29,11 @@ services:
       - "8080:8080"
     environment:
       PORT: 8080
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
-      SUPABASE_DB_URL: ${SUPABASE_DB_URL:-jdbc:postgresql://postgres:5432/loganalyzer}
-      SUPABASE_DB_USER: ${SUPABASE_DB_USER:-loganalyzer}
-      SUPABASE_DB_PASSWORD: ${SUPABASE_DB_PASSWORD:-loganalyzer_dev_pass}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:-jdbc:postgresql://postgres:5432/loganalyzer}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:-loganalyzer}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-loganalyzer_dev_pass}
+      SPRING_JPA_DDL_AUTO: ${SPRING_JPA_DDL_AUTO:-update}
     healthcheck:
       test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:8080/actuator/health || exit 1"]
       interval: 15s
@@ -44,7 +45,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: smart-log-analyzer-frontend
+    container_name: logpulse-frontend
     depends_on:
       backend:
         condition: service_healthy

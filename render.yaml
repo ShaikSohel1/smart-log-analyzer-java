@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: smart-log-analyzer-backend
+    name: logpulse-backend
     env: docker
     rootDir: backend
     dockerfilePath: Dockerfile
@@ -10,10 +10,12 @@ services:
         value: 8080
       - key: FRONTEND_URL
         sync: false
-      - key: SUPABASE_DB_URL
+      - key: SPRING_DATASOURCE_URL
         sync: false
-      - key: SUPABASE_DB_USER
+      - key: SPRING_DATASOURCE_USERNAME
         sync: false
-      - key: SUPABASE_DB_PASSWORD
+      - key: SPRING_DATASOURCE_PASSWORD
         sync: false
+      - key: SPRING_JPA_DDL_AUTO
+        value: update
     healthCheckPath: /actuator/health
